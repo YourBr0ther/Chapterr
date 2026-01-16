@@ -6,7 +6,7 @@
 
 - **Book Search**: Search millions of books using the Open Library API
 - **Request Management**: Request ebooks and audiobooks with approval workflow
-- **Prowlarr Integration**: Connect with Prowlarr for automated book discovery
+- **Prowlarr Integration**: Connect with Prowlarr for automated book discovery (supports MyAnonamouse and other indexers)
 - **User Management**: Local authentication with admin and user roles
 - **Modern UI**: Beautiful, responsive interface inspired by Overseerr
 - **Docker Support**: Easy deployment with Docker and docker-compose
@@ -37,6 +37,10 @@ docker-compose up -d
 ```
 
 5. Access Chapterr at `http://localhost:5055`
+
+6. Register your account (first user becomes admin)
+
+7. Configure Prowlarr connection in **Admin Settings**
 
 ### Manual Installation
 
@@ -79,42 +83,18 @@ If you run the database seed, a default admin account is created:
 | `DATABASE_URL` | SQLite database path | `file:./chapterr.db` |
 | `JWT_SECRET` | Secret for JWT tokens | Required |
 | `NEXT_PUBLIC_APP_URL` | Application URL | `http://localhost:3000` |
-| `PROWLARR_URL` | Prowlarr instance URL | Optional |
-| `PROWLARR_API_KEY` | Prowlarr API key | Optional |
 
 ### Prowlarr Setup
 
-1. Go to **Admin Settings** in Chapterr
-2. Enter your Prowlarr URL (e.g., `http://localhost:9696`)
-3. Enter your Prowlarr API key
-4. Click **Test Connection** to verify
+1. Log in as admin
+2. Go to **Admin Settings**
+3. Enter your Prowlarr URL (e.g., `http://192.168.1.100:9696`)
+4. Enter your Prowlarr API key
+5. Click **Test Connection** to verify
 
-## Docker Configuration
+Once connected, Chapterr will search all your configured indexers (including MyAnonamouse) through Prowlarr.
 
-### Standard Deployment
-
-```yaml
-version: '3.8'
-
-services:
-  chapterr:
-    image: ghcr.io/yourbr0ther/chapterr:latest
-    container_name: chapterr
-    restart: unless-stopped
-    ports:
-      - "5055:3000"
-    environment:
-      - JWT_SECRET=your-secret-key
-      - PROWLARR_URL=http://prowlarr:9696
-      - PROWLARR_API_KEY=your-prowlarr-api-key
-    volumes:
-      - chapterr-data:/app/data
-
-volumes:
-  chapterr-data:
-```
-
-### With Prowlarr
+## Docker Compose
 
 ```yaml
 version: '3.8'
@@ -128,29 +108,11 @@ services:
       - "5055:3000"
     environment:
       - JWT_SECRET=your-secret-key
-      - PROWLARR_URL=http://prowlarr:9696
-      - PROWLARR_API_KEY=${PROWLARR_API_KEY}
     volumes:
       - chapterr-data:/app/data
-    depends_on:
-      - prowlarr
-
-  prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
-    container_name: prowlarr
-    environment:
-      - PUID=1000
-      - PGID=1000
-      - TZ=America/New_York
-    volumes:
-      - prowlarr-config:/config
-    ports:
-      - "9696:9696"
-    restart: unless-stopped
 
 volumes:
   chapterr-data:
-  prowlarr-config:
 ```
 
 ## Tech Stack
@@ -183,39 +145,6 @@ npm run lint
 # Build for production
 npm run build
 ```
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - Register new user
-- `POST /api/auth/login` - Login
-- `POST /api/auth/logout` - Logout
-- `GET /api/auth/me` - Get current user
-
-### Books
-- `GET /api/books/search` - Search books
-- `GET /api/books/:id` - Get book details
-
-### Requests
-- `GET /api/requests` - List requests
-- `POST /api/requests` - Create request
-- `PATCH /api/requests/:id` - Update request status
-- `DELETE /api/requests/:id` - Delete request
-
-### Prowlarr
-- `GET /api/prowlarr/search` - Search Prowlarr
-- `POST /api/prowlarr/grab` - Grab release
-- `GET /api/prowlarr/test` - Test connection
-
-### Settings (Admin)
-- `GET /api/settings` - Get settings
-- `PATCH /api/settings` - Update settings
-
-### Users (Admin)
-- `GET /api/users` - List users
-- `GET /api/users/:id` - Get user
-- `PATCH /api/users/:id` - Update user
-- `DELETE /api/users/:id` - Delete user
 
 ## License
 
