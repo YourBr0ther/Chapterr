@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  chapterr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: chapterr
+    restart: unless-stopped
+    ports:
+      - "5055:3000"
+    environment:
+      - DATABASE_URL=file:/app/data/chapterr.db
+      - JWT_SECRET=${JWT_SECRET:-your-secret-key-change-this-in-production}
+      - NEXT_PUBLIC_APP_URL=${APP_URL:-http://localhost:5055}
+      - PROWLARR_URL=${PROWLARR_URL:-}
+      - PROWLARR_API_KEY=${PROWLARR_API_KEY:-}
+    volumes:
+      - chapterr-data:/app/data
+    networks:
+      - chapterr-network
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost:3000/api/auth/me"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  chapterr-data:
+    name: chapterr-data
+
+networks:
+  chapterr-network:
+    name: chapterr-network

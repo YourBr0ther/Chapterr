@@ -1,0 +1,27 @@
+version: '3.8'
+
+# Development docker-compose with hot reload
+
+services:
+  chapterr:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: chapterr-dev
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=file:./chapterr.db
+      - JWT_SECRET=dev-secret-key
+      - NEXT_PUBLIC_APP_URL=http://localhost:3000
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/.next
+    networks:
+      - chapterr-network
+
+networks:
+  chapterr-network:
+    name: chapterr-network

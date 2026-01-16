@@ -1,0 +1,79 @@
+// Chapterr Database Schema
+// Ebook and Audiobook Request Management
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  username      String    @unique
+  password      String
+  displayName   String?
+  avatar        String?
+  role          String    @default("USER") // USER or ADMIN
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  requests      Request[]
+  sessions      Session[]
+
+  @@index([email])
+  @@index([username])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@index([userId])
+}
+
+model Request {
+  id            String   @id @default(cuid())
+  userId        String
+  bookId        String   // External ID (Open Library work ID)
+  title         String
+  author        String
+  coverUrl      String?
+  description   String?
+  isbn          String?
+  publishedYear Int?
+  mediaType     String   // EBOOK or AUDIOBOOK
+  status        String   @default("PENDING") // PENDING, APPROVED, DOWNLOADING, AVAILABLE, DENIED, FAILED
+  prowlarrId    String?  // ID in Prowlarr if added
+  downloadPath  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, bookId, mediaType])
+  @@index([userId])
+  @@index([status])
+  @@index([bookId])
+}
+
+model Settings {
+  id              String  @id @default("default")
+  prowlarrUrl     String?
+  prowlarrApiKey  String?
+  downloadPath    String?
+  autoApprove     Boolean @default(false)
+  maxRequestsPerUser Int  @default(10)
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
